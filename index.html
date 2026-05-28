@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>안구 피로도 진단 및 케어</title>
+    <style>
+        :root {
+            --bg-color: #5c3a93; /* 보내주신 이미지의 보라색 배경 */
+            --card-bg: rgba(255, 255, 255, 0.15);
+            --text-color: #ffffff;
+            --accent-color: #00ffcc;
+            --bloodshot-color: rgba(255, 0, 0, 0);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* --- 두 눈(Id) 레이아웃 영역 --- */
+        .eyes-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 12px; /* 두 눈 사이의 간격 */
+            margin: 0 auto 40px auto;
+            height: 200px;
+            align-items: center;
+            position: relative;
+        }
+
+        .eye {
+            position: relative;
+            width: 160px;
+            height: 190px;
+            background-color: #ffffff;
+            border-radius: 50%; /* 타원형 눈 */
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transition: height 0.3s ease, background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 충혈 효과 */
+        .eye::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle, transparent 30%, var(--bloodshot-color) 80%);
+            opacity: 0.8;
+            pointer-events: none;
+            transition: background 0.3s ease;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        /* 검은색 큰 눈동자 */
+        .pupil {
+            position: absolute;
+            width: 105px;
+            height: 115px;
+            background-color: #111111;
+            border-radius: 50%;
+            transition: opacity 0.2s ease;
+            will-change: transform;
+        }
+
+        /* --- 컨트롤러 슬라이더 --- */
+        .controls {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .status-text {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .fatigue-percentage {
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+        }
+
+        .slider-wrapper {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: rgba(255,255,255,0.3);
+            height: 8px;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .ticks {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 5px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        /* --- 추천 콘텐츠 영역 --- */
+        .recommendations {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 16px;
+            box-sizing: border-box;
+            text-align: left;
+        }
+
+        .recommendations h3 {
+            margin-top: 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .video-link {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.1);
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #fff;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .video-link:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .video-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>만성 피로도별 안구 시뮬레이터</h1>
+
+    <div class="eyes-wrapper" id="eyes-container">
+        <div class="eye">
+            <div class="pupil"></div>
+        </div>
+        <div class="eye">
+            <div class="pupil"></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="status-text">
+            현재 피로도 수치: <span id="percent-val" class="fatigue-percentage">0%</span>
+        </div>
+        <div class="slider-wrapper">
+            <input type="range" id="fatigue-slider" min="0" max="100" step="20" value="0">
+            <div class="ticks">
+                <span>0%</span>
+                <span>20%</span>
+                <span>40%</span>
+                <span>60%</span>
+                <span>80%</span>
+                <span>100%</span>
+            </div>
+        </div>
+        <p id="condition-desc" style="color: rgba(255,255,255,0.8); margin-bottom: 0; font-size: 0.95rem;"></p>
+    </div>
+
+    <div class="recommendations">
+        <h3>👁️ 오늘의 맞춤 안구 힐링 가이드</h3>
+        <a href="https://www.youtube.com/results?search_query=%EB%83%83%ED%94%BC%EB%A1%9C+%ED%91%B8%EB%8A%94+%EC%8A%A4%ED%8A%B8%EB%A0%88%EC%B9%AD" target="_blank" class="video-link">
+            <span class="video-icon">🧘‍♂️</span>
+            <div>
+                <strong>[스트레칭] 3분 하루 한 번, 굳은 눈 근육 풀어주기</strong>
+                <div style="font-size:0.8rem; color:rgba(255,255,255,0.6); margin-top:3px;">따라하기 쉬운 안구 회전 및 지압법</div>
+            </div>
+        </a>
+        <a href="https://www.youtube.com/results?search_query=%EB%83%83%ED%94%BC%EB%A1%9C+%ED%9A%8C%EB%B3%B5+%EC%98%81%EC%83%81" target="_blank" class="video-link">
+            <span class="video-icon">📺</span>
+            <div>
+                <strong>[영상 가이드] 초록색 자연 풍경과 안구 휴식 비디오</strong>
+                <div style="font-size:0.8rem; color:rgba(255,255,255,0.6); margin-top:3px;">시신경의 긴장을 덜어주는 화면 구성</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<script>
+    const slider = document.getElementById('fatigue-slider');
+    const percentVal = document.getElementById('percent-val');
+    const conditionDesc = document.getElementById('condition-desc');
+    const eyesContainer = document.getElementById('eyes-container');
+    const eyes = document.querySelectorAll('.eye');
+    const pupils = document.querySelectorAll('.pupil');
+
+    // 피로도 단계별 상태 데이터 정의
+    const states = {
+        0: { height: '190px', bg: '#ffffff', bloodshot: 'rgba(255, 0, 0, 0)', desc: "✨ 완전 맑음! 아주 초롱초롱하고 생기 넘치는 눈입니다." },
+        20: { height: '160px', bg: '#fcfcfc', bloodshot: 'rgba(255, 0, 0, 0.08)', desc: "🙂 무난한 상태입니다. 슬슬 모니터에서 눈을 뗄 준비를 하세요." },
+        40: { height: '130px', bg: '#f5eded', bloodshot: 'rgba(255, 0, 0, 0.2)', desc: "😑 조금씩 눈꺼풀이 무거워집니다. 인공눈물이 필요할지도?" },
+        60: { height: '100px', bg: '#ebdada', bloodshot: 'rgba(255, 0, 0, 0.4)', desc: "😰 피로가 가득 차서 눈이 많이 충혈되고 침침합니다." },
+        80: { height: '60px', bg: '#dfbaba', bloodshot: 'rgba(255, 0, 0, 0.6)', desc: "🥵 너무 피곤해서 눈이 잘 안 떠지는 단계입니다." },
+        100: { height: '6px', bg: '#d5aaaa', bloodshot: 'rgba(255, 0, 0, 0.8)', desc: "❌ 만성피로 폭발! 지금 당장 스트레칭 영상을 보며 눈을 감고 쉬세요." }
+    };
+
+    function updateEyeStatus(value) {
+        percentVal.textContent = `${value}%`;
+        const state = states[value];
+        conditionDesc.textContent = state.desc;
+
+        eyes.forEach(eye => {
+            eye.style.height = state.height;
+            eye.style.backgroundColor = state.bg;
+            eye.style.setProperty('--bloodshot-color', state.bloodshot);
+        });
+        
+        pupils.forEach(pupil => {
+            pupil.style.opacity = (value == 100) ? '0' : '1';
+        });
+    }
+
+    // ★ 핵심 수정: 두 눈의 가운데(공통 기준점)를 기준으로 각도와 거리를 계산
+    document.addEventListener('mousemove', (e) => {
+        if (slider.value == 100) {
+            pupils.forEach(pupil => pupil.style.transform = 'translate(0, 0)');
+            return;
+        }
+
+        // 두 눈을 감싸고 있는 컨테이너의 중심점 계산
+        const containerRect = eyesContainer.getBoundingClientRect();
+        const centerX = containerRect.left + containerRect.width / 2;
+        const centerY = containerRect.top + containerRect.height / 2;
+        
+        // 공통 기준점으로부터 마우스까지의 거리 및 각도 계산
+        const deltaX = e.clientX - centerX;
+        const deltaY = e.clientY - centerY;
+        const angle = Math.atan2(deltaY, deltaX);
+        
+        // 눈동자 이동 범위 한계 설정
+        const maxTranslationX = 24; 
+        const maxTranslationY = slider.value >= 60 ? 8 : 32; 
+
+        const distance = Math.min(Math.hypot(deltaX, deltaY) * 0.005, 1);
+        
+        // 두 눈동자에 '완전하게 동일한' 좌표값을 부여해서 평행하게 움직이도록 처리
+        const moveX = Math.cos(angle) * maxTranslationX * distance;
+        const moveY = Math.sin(angle) * maxTranslationY * distance;
+        
+        pupils.forEach(pupil => {
+            pupil.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        });
+    });
+
+    document.addEventListener('mouseleave', () => {
+        pupils.forEach(pupil => pupil.style.transform = 'translate(0, 0)');
+    });
+
+    slider.addEventListener('input', (e) => {
+        updateEyeStatus(e.target.value);
+    });
+
+    updateEyeStatus(slider.value);
+</script>
+
+</body>
+</html>
